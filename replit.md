@@ -1,36 +1,57 @@
-# [Project name]
+# EduVerse — Online Learning Platform
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A production-ready single-page online learning platform with 10 complete courses, dashboards, quizzes, certificates, dark/light mode, and a polished navy/teal UI.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/learning-platform run dev` — run the frontend (port 19688)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- React 18 + Vite + Tailwind CSS v4
+- Routing: wouter v3
+- State: zustand (auth), localStorage (enrollment/progress/bookmarks)
+- Charts: recharts
+- UI: shadcn/ui components
+- No backend — all data is mock/localStorage-based
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/learning-platform/src/data/courses.ts` — 10 complete courses with modules/lessons
+- `artifacts/learning-platform/src/data/quizzes.ts` — quiz data linked to lessons
+- `artifacts/learning-platform/src/lib/auth.ts` — zustand auth store + mock users
+- `artifacts/learning-platform/src/lib/storage.ts` — all localStorage helpers (enrollments, bookmarks, quiz results, notifications, theme)
+- `artifacts/learning-platform/src/components/` — Layout, Header, Sidebar, CourseCard, ProgressRing
+- `artifacts/learning-platform/src/pages/` — Home, Courses, CourseDetail, LessonPlayer, StudentDashboard, InstructorDashboard, CreateCourse, Profile, Login, Certificate
+
+## Routes
+
+- `/` — Home (hero, featured courses, testimonials, CTA)
+- `/courses` — Course catalog with search, filter, sort
+- `/courses/:id` — Course detail (overview, curriculum, instructor, reviews)
+- `/learn/:courseId/:lessonId` — Lesson player (video, quiz, reading, assignment)
+- `/dashboard` — Student dashboard (progress, charts, certificates)
+- `/instructor` — Instructor dashboard (analytics, course management)
+- `/create-course` — Multi-step course creation wizard
+- `/profile` — User profile editor + achievements
+- `/login` — Auth page (sign in / create account)
+- `/certificates/:id` — Printable certificate of completion
+
+## Demo Credentials
+
+- Student: `student@demo.com` / `demo123`
+- Instructor: `instructor@demo.com` / `demo123`
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
-
-## Product
-
-_Describe the high-level user-facing capabilities of this app once they exist._
+- All persistence via localStorage (no backend required)
+- zustand for auth state (persisted to `eduverse_auth` key)
+- wouter for routing with `BASE_URL` base path support
+- Navy/teal CSS theme defined in `index.css` with full dark mode support
+- Login page bypasses the Layout wrapper (full-screen split design)
 
 ## User preferences
 
@@ -38,8 +59,6 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- `BASE_URL` from Vite env is used as the wouter Router base — trim trailing slash
+- All localStorage keys prefixed with `eduverse_`
+- LessonPlayer lesson sidebar is hidden on mobile (<lg)
